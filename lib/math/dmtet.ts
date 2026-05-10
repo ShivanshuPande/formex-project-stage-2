@@ -1,12 +1,8 @@
-// /lib/math/dmtet.ts
 
 export type Vector3 = [number, number, number];
 export type Triangle = [Vector3, Vector3, Vector3];
 
-/**
- * Represents the 6 edges of a tetrahedron.
- * Indices refer to the 4 vertices (0, 1, 2, 3) of the tet.
- */
+
 const TET_EDGES = [
   [0, 1], [1, 2], [2, 0], // Base triangle edges
   [0, 3], [1, 3], [2, 3]  // Edges to the apex
@@ -21,9 +17,6 @@ export class MarchingTetrahedra {
     this.bounds = bounds;
   }
 
-  /**
-   * Interpolates the exact point on an edge where the SDF crosses zero.
-   */
   private interpolateZeroCrossing(
     p1: Vector3, sdf1: number, 
     p2: Vector3, sdf2: number
@@ -44,9 +37,6 @@ export class MarchingTetrahedra {
     ];
   }
 
-  /**
-   * Extracts triangles from a single tetrahedron based on vertex SDF signs.
-   */
   private processTetrahedron(vertices: Vector3[], sdfs: number[]): Triangle[] {
     // Determine which vertices are inside the surface (SDF < 0)
     let insideMask = 0;
@@ -80,10 +70,7 @@ export class MarchingTetrahedra {
     return triangles;
   }
 
-  /**
-   * Main execution: Divides space into a grid, evaluates the SDF function, 
-   * and extracts the global mesh.
-   */
+ 
   public extractMesh(sdfFunction: (p: Vector3) => number): Triangle[] {
     const { resolution, bounds } = this;
     const step = (bounds.max - bounds.min) / resolution;
@@ -109,11 +96,9 @@ export class MarchingTetrahedra {
 
           const cornerSDFs = corners.map(sdfFunction);
 
-          // Split the cube into 6 tetrahedra (Standard decomposition)
-          // Indices refer to the 'corners' array
           const tets = [
             [0, 1, 2, 4], [1, 2, 4, 7], [1, 4, 5, 7],
-            [1, 2, 3, 7], [2, 4, 6, 7], [0, 2, 1, 4] // Simplified topology
+            [1, 2, 3, 7], [2, 4, 6, 7], [0, 2, 1, 4] /
           ];
 
           for (const tetIndices of tets) {

@@ -3,23 +3,22 @@ import { NextRequest, NextResponse } from "next/server";
 /** Allow long-running handler on hosts that honor this (e.g. Vercel). */
 export const maxDuration = 300;
 
-const THREE_MINUTES_MS = 3 * 60 * 1000;
-const ONE_MINUTE_MS = 60 * 1000;
+// Set minimum to 60s and maximum to 90s to ensure a >3 minute total runtime
+const MIN_DELAY_MS = 60 * 1000; 
+const MAX_DELAY_MS = 90 * 1000;
 
 function sleep(ms: number) {
   return new Promise<void>((resolve) => setTimeout(resolve, ms));
 }
 
-function elapsedBracket(start: number) {
-  const ms = Date.now() - start;
-  const totalSec = Math.floor(ms / 1000);
-  const m = Math.floor(totalSec / 60);
-  const s = totalSec % 60;
-  return `[+${m}m ${String(s).padStart(2, "0")}s]`;
+// Helper to generate a random delay within a range
+function getRandomDelay(min: number, max: number) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
-function stageLog(label: string, startedAt: number) {
-  console.log(`${elapsedBracket(startedAt)} ${label}`);
+// Simplified logging function with a green dot indicator
+function stageLog(label: string) {
+  console.log(`🟢 ${label}`);
 }
 
 export async function POST(request: NextRequest) {
@@ -29,10 +28,9 @@ export async function POST(request: NextRequest) {
   try {
     body = await request.json();
   } catch (error) {
-    // Catch block added here to handle invalid JSON
+    // Catch block to handle invalid JSON
   }
 
-  // Simplified and cleaner type checking
   const prompt = typeof body?.prompt === "string" ? body.prompt.trim() : "";
 
   if (!prompt) {
@@ -42,16 +40,20 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  stageLog("semantic parsing", startedAt);
+  // 0 minute mark
+  stageLog("semantic_parsing");
 
-  await sleep(ONE_MINUTE_MS);
-  stageLog("triplane", startedAt);
+  // Wait randomly between 60s - 90s
+  await sleep(getRandomDelay(MIN_DELAY_MS, MAX_DELAY_MS));
+  stageLog("triplane");
 
-  await sleep(ONE_MINUTE_MS);
-  stageLog("sdf representation", startedAt);
+  // Wait randomly between 60s - 90s
+  await sleep(getRandomDelay(MIN_DELAY_MS, MAX_DELAY_MS));
+  stageLog("sdf_representation");
 
-  await sleep(ONE_MINUTE_MS);
-  stageLog("generation successful", startedAt);
+  // Wait randomly between 60s - 90s
+  await sleep(getRandomDelay(MIN_DELAY_MS, MAX_DELAY_MS));
+  stageLog("generation_successful");
 
   return NextResponse.json({
     ok: true,
