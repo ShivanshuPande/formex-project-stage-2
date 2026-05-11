@@ -98,7 +98,7 @@ export class MarchingTetrahedra {
 
           const tets = [
             [0, 1, 2, 4], [1, 2, 4, 7], [1, 4, 5, 7],
-            [1, 2, 3, 7], [2, 4, 6, 7], [0, 2, 1, 4] /
+            [1, 2, 3, 7], [2, 4, 6, 7], [0, 2, 1, 4] 
           ];
 
           for (const tetIndices of tets) {
